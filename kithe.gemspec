@@ -35,7 +35,7 @@ Gem::Specification.new do |s|
   s.add_dependency "fx", ">= 0.6.0", "< 1"
 
   s.add_dependency "traject", "~> 3.0", ">= 3.1.0.rc1" # for Solr or other indexing
-  s.add_dependency "rsolr", "~> 2.2" # for some low-level solr stuff
+  s.add_dependency "rsolr", ">= 2.2", "< 4" # for some low-level solr stuff
 
 
   s.add_development_dependency "appraisal" # CI testing under multiple rails versions
