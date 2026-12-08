@@ -8,6 +8,12 @@
 
 *
 
+## 2.20.0
+
+### Added
+
+* Allow rspec 3.x. https://github.com/sciencehistory/kithe/pull/205
+
 ## 2.19.2
 
 ### Fixed
