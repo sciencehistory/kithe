@@ -8,6 +8,12 @@
 
 *
 
+## 2.21.0
+
+### Added
+
+* Support traject 4.x
+
 ## 2.20.0
 
 ### Added

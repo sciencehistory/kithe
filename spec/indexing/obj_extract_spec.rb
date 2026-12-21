@@ -10,7 +10,7 @@ describe "ObjExtract traject macro" do
     end
   end
 
-  let(:indexer) { indexer_class.new("log.level": "gt.fatal ") }
+  let(:indexer) { indexer_class.new("log.level": "unknown") }
 
   describe "simple string attribute" do
     before do

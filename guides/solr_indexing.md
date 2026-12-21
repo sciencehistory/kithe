@@ -226,7 +226,7 @@ Instead of sending the index mapping output to your default (Solr) writer, it'll
 
 ## Customizing Solr updating patterns
 
-By default, Kithe::Indexable uses the `Traject::SolrJsonWriter` to send updates,
+By default, Kithe::Indexable uses traject's default writer to send updates,
 and every time it sends an update to Solr, it does it with a softCommit.
 
 You can customize the Trjaect::Writer class used globally:
@@ -241,14 +241,14 @@ You can also specify whatever traject "settings" the writer may understand. For 
       "solr_writer.solr_update_args" => {}
     )
 
-Or you could send a hard commit (not recommended) or adjust http timeouts, or any other settings Traject::SolrJsonWriter supports, see docs in [traject](https://github.com/traject/traject/blob/master/lib/traject/solr_json_writer.rb).
+Or you could send a hard commit (not recommended) or adjust http timeouts, or any other settings traject's default writer supports, see docs in [traject](https://github.com/traject/traject).
 
 For temporarily using a different writer or different writer settings, `with_index` also supports a `writer` arg.
 
 ```ruby
 # hard-commit on every write, with very large batching
-writer = Traject::SolrJsonWriter.new(
-  "solr_writer.solr_update_args" = { commit: true},
+writer = Kithe.indexable_settings.writer_instance!(
+  "solr_writer.solr_update_args" => { commit: true },
   "solr_writer.batch_size" => 1000
 )
 Kithe::Indexable.index_with(writer: writer, on_finish: ->(writer) { writer.flush } ) do
