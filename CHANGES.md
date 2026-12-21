@@ -8,6 +8,12 @@
 
 *
 
+## 2.21.1
+
+### Fixed
+
+* RecordIndexUpdater properly closes trjaect writers it opens, may be more important with httpx default in traject 4.x. https://github.com/sciencehistory/kithe/pull/208
+
 ## 2.21.0
 
 ### Added
