@@ -48,8 +48,8 @@ module Kithe
   # * solr_id_value_attribute: What attribute from your AR models to send to Solr
   #   `id` uniqueKey field, default the AR `id` pk, you may wish to set to `friendlier_id`.
   #
-  # * writer_settings: Settings to be passed to the Traject writer, by default a
-  #   Traject::SolrJsonWriter. To maintain the default settings, best to merge
+  # * writer_settings: Settings to be passed to the Traject writer, by default
+  #   traject's default writer. To maintain the default settings, best to merge
   #   your new ones into defaults.
   #
   #       Kithe.indexable_settings.writer_settings.merge!(
@@ -60,7 +60,7 @@ module Kithe
   #         "solr_writer.http_timeout" => 100
   #       )
   #
-  # * writer_class_name: By default Traject::SolrJsonWriter, but maybe
+  # * writer_class_name: By default traject's default writer. But maybe
   #   you want to set to some other Traject::Writer. The writer Kithe::Indexable
   #   will send index add/remove requests to.
   #
@@ -79,9 +79,9 @@ module Kithe
       solr_url: "http://localhost:8983/solr/default",
       model_name_solr_field: "model_name_ssi",
       solr_id_value_attribute: "id",
-      writer_class_name: "Traject::SolrJsonWriter",
+      writer_class_name: default_writer_class_name,
       writer_settings: {
-        # as default we tell the solrjsonwriter to use no threads,
+        # as default we tell the writer to use no threads,
         # no batching. softCommit on every update. Least surprising
         # default configuration.
         "solr_writer.thread_pool" => 0,
@@ -95,6 +95,12 @@ module Kithe
       },
       disable_callbacks: false
     )
+  end
+
+  # traject's default writer
+  def self.default_writer_class_name
+    require 'traject'
+    Traject::Indexer.default_settings["writer_class_name"]
   end
 
   class << self
