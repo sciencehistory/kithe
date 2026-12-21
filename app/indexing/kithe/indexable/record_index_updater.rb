@@ -41,6 +41,9 @@ module Kithe
       # * Add object to index. Run it through the current #mapper, then send it to the
       #   current #writer with `writer.put`
       # * Remove object from index. Call `#delete(id)` on the current #writer.
+      #
+      # If we had to create a writer just for this update, we close it when done. A writer passed
+      # in or from thread settings is left open, it's up to its owner to close.
       def update_index
         if should_be_in_index?
           mapper.process_with([record]) do |context|
@@ -49,6 +52,8 @@ module Kithe
         else
           writer.delete(record.send(Kithe.indexable_settings.solr_id_value_attribute))
         end
+      ensure
+        close_local_writer
       end
 
       # The Traject::Indexer we'll use to map the #record into an index representation,
@@ -70,8 +75,10 @@ module Kithe
       # The Traject::Writer we'll send the indexed representation to after mapping it.
       # Could be an explicit writer passed into #initialize, or a current thread-settings
       # writer, or a new writer created from global settings.
+      #
+      # We need to keep track if we created a local writer, so we can close it properly when done.
       def writer
-        @writer ||= ThreadSettings.current.writer  || Kithe.indexable_settings.writer_instance!
+        @writer ||= ThreadSettings.current.writer || (@local_writer = Kithe.indexable_settings.writer_instance!)
       end
 
       # Is this record supposed to be represented in the solr index?
@@ -79,6 +86,20 @@ module Kithe
         # TODO, add a record should_index? method like searchkick
         # https://github.com/ankane/searchkick/blob/5d921bc3da69d6105cbc682ea3df6dce389b47dc/lib/searchkick/record_indexer.rb#L44
         !record.destroyed? && record.persisted?
+      end
+
+      private
+
+      # Unclosed writers can leak HTTP connections, eg with traject 4 httpx writer
+      def close_local_writer
+        return unless @local_writer
+
+        # some traject writers, like ArrayWriter, have no #close
+        @local_writer.close if @local_writer.respond_to?(:close)
+      ensure
+        # don't re-use a closed writer
+        @writer = nil if @local_writer
+        @local_writer = nil
       end
     end
   end

@@ -65,12 +65,41 @@ describe Kithe::Indexable, type: :model do
       end
     end
 
+    describe "writer created just for update" do
+      let(:writer_class) { Kithe.indexable_settings.writer_class_name.constantize }
+      let(:work) { TestWork.create!(title: "test") }
+
+      it "is closed after add" do
+        stub_request(:post, @solr_update_url)
+        expect_any_instance_of(writer_class).to receive(:close).once.and_call_original
+
+        work.update_index
+      end
+
+      it "is closed after delete" do
+        stub_request(:post, @solr_update_url)
+        work.destroy!
+        expect_any_instance_of(writer_class).to receive(:close).once.and_call_original
+
+        work.update_index
+      end
+
+      it "is closed on error, and raises original error" do
+        stub_request(:post, @solr_update_url).to_return(status: 500)
+        work.destroy!
+        expect_any_instance_of(writer_class).to receive(:close).once.and_call_original
+
+        expect { work.update_index }.to raise_error(RuntimeError, /Could not delete/)
+      end
+    end
+
     describe "with explicit writer" do
       let(:custom_writer) { double(:custom_writer) }
       let(:work) { TestWork.create!(title: "test") }
 
       it "uses" do
         expect(custom_writer).to receive(:put)
+        expect(custom_writer).not_to receive(:close)
         work.update_index(writer: custom_writer)
       end
     end
