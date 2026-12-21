@@ -8,17 +8,6 @@
 # to release a fix. https://github.com/rails/rails/pull/54264
 #
 
-appraise "rails-60" do
-  gem "rails", "~> 6.0.0"
-  gem "concurrent-ruby", "< 1.3.5"
-  gem "json", "< 3"
-end
-
-appraise "rails-61" do
-  gem "rails", "~> 6.1.0"
-  gem "concurrent-ruby", "< 1.3.5"
-  gem "json", "< 3"
-end
 
 appraise "rails-70" do
   gem "rails", "~> 7.0.0"

@@ -31,19 +31,19 @@ jobs:
       matrix:
         include:
           - gemfile: rails_70
-            ruby: '3.2'
+            ruby: '3.3'
 
           - gemfile: rails_71
-            ruby: '3.2'
+            ruby: '3.3'
 
           - gemfile: rails_72
-            ruby: '3.3'
+            ruby: '3.4'
 
           - gemfile: rails_80
-            ruby: '3.3'
+            ruby: '3.4'
 
           - gemfile: rails_81
-            ruby: '3.4'
+            ruby: '4.0'
 
 
     name: test ${{ matrix.gemfile }}, ruby ${{ matrix.ruby }}
